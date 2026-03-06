@@ -3,36 +3,200 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VS Code Chem-Visualizer</title>
+    <title>Modern Chem-Visualizer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Segoe UI', sans-serif; background-color: #f8f9fa; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
-        .container { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); width: 100%; max-width: 450px; text-align: center; }
-        h1 { color: #333; margin-bottom: 20px; }
-        input { width: 85%; padding: 12px; border: 2px solid #eee; border-radius: 10px; font-size: 16px; margin-bottom: 15px; transition: 0.3s; }
-        input:focus { border-color: #007bff; outline: none; }
-        button { background: #007bff; color: white; border: none; padding: 12px 30px; border-radius: 10px; cursor: pointer; font-size: 16px; font-weight: 600; width: 92%; }
-        button:hover { background: #0056b3; }
-        #results { margin-top: 30px; display: none; border-top: 2px solid #f0f0f0; padding-top: 20px; }
-        .data-label { font-weight: bold; color: #555; margin: 5px 0; }
-        .formula-text { font-size: 24px; color: #007bff; letter-spacing: 1px; margin-bottom: 15px; }
-        img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 10px; padding: 5px; background: white; }
-        #loader { display: none; color: #666; margin-top: 10px; }
+        /* Modern Reset and Palette */
+        :root {
+            --primary: #00796B;       /* A professional Teal */
+            --accent: #FF5722;        /* A pop of contrast Orange */
+            --bg: #ECEFF1;            /* Very light bluish-gray */
+            --card-bg: #FFFFFF;
+            --text-dark: #263238;
+            --text-light: #78909C;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08); /* Elevated look */
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text-dark);
+        }
+
+        /* The main container card */
+        .container {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 480px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-weight: 700;
+            margin-top: 0;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        /* Search input style */
+        input {
+            width: calc(100% - 30px);
+            padding: 15px;
+            border: 2px solid #EEE;
+            border-radius: 12px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            background-color: #FAFAFA;
+            color: var(--text-dark);
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            outline: none;
+            background-color: #FFF;
+        }
+
+        /* Modern Primary Button */
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        button:hover {
+            background-color: #00695C;
+        }
+
+        button:active {
+            transform: scale(0.98); /* Click effect */
+        }
+
+        /* Results Display Layout */
+        #results {
+            margin-top: 35px;
+            display: none;
+            border-top: 2px solid #F0F0F0;
+            padding-top: 25px;
+        }
+
+        .data-panel {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+
+        .data-item {
+            background-color: #FAFAFA;
+            padding: 15px;
+            border-radius: 12px;
+            width: 100%;
+            border: 1px solid #EEE;
+        }
+
+        .data-label {
+            font-weight: 600;
+            color: var(--text-light);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .formula-text {
+            font-size: 24px;
+            color: var(--text-dark);
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .weight-text {
+            font-size: 16px;
+            color: var(--text-dark);
+            font-weight: 600;
+            margin: 0;
+        }
+
+        /* Chemical Image Styling */
+        #imageBox {
+            margin-top: 20px;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            border: 2px solid #EEE;
+            border-radius: 16px;
+            padding: 10px;
+            background: white;
+            transition: box-shadow 0.3s ease;
+        }
+
+        img:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); /* Soft hover shadow */
+        }
+
+        /* Loader & Errors */
+        #loader {
+            display: none;
+            color: var(--primary);
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        #error-msg {
+            display: none;
+            color: #d32f2f;
+            margin-top: 15px;
+            background-color: #ffebee;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>Chem-Visualizer</h1>
-    <input type="text" id="chemInput" placeholder="Enter name (e.g. Nicotine)" onkeydown="if(event.key==='Enter') search()">
-    <button onclick="search()">Search Chemical</button>
-    <div id="loader">Searching database...</div>
+    <h1>Chemical Visualizer</h1>
+    <input type="text" id="chemInput" placeholder="Try Caffeine, Ethanol, or Zinc Oxide" onkeydown="if(event.key==='Enter') search()">
+    <button onclick="search()">Search Molecule</button>
+    <div id="loader">Consulting the lab database...</div>
+    <div id="error-msg"></div>
 
     <div id="results">
-        <div class="data-label">Molecular Formula</div>
-        <div id="formula" class="formula-text"></div>
-        
-        <div class="data-label">Molecular Weight</div>
-        <div id="weight" style="margin-bottom: 20px;"></div>
+        <div class="data-panel">
+            <div class="data-item">
+                <div class="data-label">Molecular Formula</div>
+                <div id="formula" class="formula-text"></div>
+            </div>
+            <div class="data-item">
+                <div class="data-label">Molecular Weight</div>
+                <div id="weight" class="weight-text"></div>
+            </div>
+        </div>
 
         <div class="data-label">Structural Formula</div>
         <div id="imageBox"></div>
@@ -44,37 +208,50 @@
         const name = document.getElementById('chemInput').value;
         const loader = document.getElementById('loader');
         const results = document.getElementById('results');
+        const errorMsg = document.getElementById('error-msg');
 
         if (!name) return;
 
         loader.style.display = 'block';
         results.style.display = 'none';
+        errorMsg.style.display = 'none';
+        errorMsg.innerText = "";
 
         try {
-            // Fetch properties (Formula, Weight, and ID)
             const res = await fetch(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(name)}/property/MolecularFormula,MolecularWeight/JSON`);
             const data = await res.json();
 
             if (data.PropertyTable && data.PropertyTable.Properties) {
                 const prop = data.PropertyTable.Properties[0];
                 
-                // Set text data
+                // 1. Set text data
                 document.getElementById('formula').innerText = prop.MolecularFormula;
                 document.getElementById('weight').innerText = prop.MolecularWeight + " g/mol";
                 
-                // Set Image using CID
+                // 2. Clear old image, set new image
                 const cid = prop.CID;
-                document.getElementById('imageBox').innerHTML = `<img src="https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${cid}/PNG" alt="Structure">`;
+                const imageBox = document.getElementById('imageBox');
+                imageBox.innerHTML = ''; // Clear existing
                 
-                results.style.display = 'block';
+                const img = new Image();
+                img.onload = () => {
+                    imageBox.appendChild(img);
+                    results.style.display = 'block'; // Only show results once image loads
+                    loader.style.display = 'none';
+                };
+                img.src = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${cid}/PNG`;
+                img.alt = "Structural Formula";
+                
             } else {
-                alert("Chemical not found. Check the spelling!");
+                loader.style.display = 'none';
+                errorMsg.innerText = "Hmm, the lab database doesn't recognize that name. Double-check your spelling!";
+                errorMsg.style.display = 'block';
             }
         } catch (error) {
             console.error(error);
-            alert("Connection error. Make sure you are online!");
-        } finally {
             loader.style.display = 'none';
+            errorMsg.innerText = "Connection error. Make sure you are online and try again.";
+            errorMsg.style.display = 'block';
         }
     }
 </script>
