@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VS Code Chem-Visualizer</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f8f9fa; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .container { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); width: 100%; max-width: 450px; text-align: center; }
+        h1 { color: #333; margin-bottom: 20px; }
+        input { width: 85%; padding: 12px; border: 2px solid #eee; border-radius: 10px; font-size: 16px; margin-bottom: 15px; transition: 0.3s; }
+        input:focus { border-color: #007bff; outline: none; }
+        button { background: #007bff; color: white; border: none; padding: 12px 30px; border-radius: 10px; cursor: pointer; font-size: 16px; font-weight: 600; width: 92%; }
+        button:hover { background: #0056b3; }
+        #results { margin-top: 30px; display: none; border-top: 2px solid #f0f0f0; padding-top: 20px; }
+        .data-label { font-weight: bold; color: #555; margin: 5px 0; }
+        .formula-text { font-size: 24px; color: #007bff; letter-spacing: 1px; margin-bottom: 15px; }
+        img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 10px; padding: 5px; background: white; }
+        #loader { display: none; color: #666; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Chem-Visualizer</h1>
+    <input type="text" id="chemInput" placeholder="Enter name (e.g. Nicotine)" onkeydown="if(event.key==='Enter') search()">
+    <button onclick="search()">Search Chemical</button>
+    <div id="loader">Searching database...</div>
+
+    <div id="results">
+        <div class="data-label">Molecular Formula</div>
+        <div id="formula" class="formula-text"></div>
+        
+        <div class="data-label">Molecular Weight</div>
+        <div id="weight" style="margin-bottom: 20px;"></div>
+
+        <div class="data-label">Structural Formula</div>
+        <div id="imageBox"></div>
+    </div>
+</div>
+
+<script>
+    async function search() {
+        const name = document.getElementById('chemInput').value;
+        const loader = document.getElementById('loader');
+        const results = document.getElementById('results');
+
+        if (!name) return;
+
+        loader.style.display = 'block';
+        results.style.display = 'none';
+
+        try {
+            // Fetch properties (Formula, Weight, and ID)
+            const res = await fetch(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(name)}/property/MolecularFormula,MolecularWeight/JSON`);
+            const data = await res.json();
+
+            if (data.PropertyTable && data.PropertyTable.Properties) {
+                const prop = data.PropertyTable.Properties[0];
+                
+                // Set text data
+                document.getElementById('formula').innerText = prop.MolecularFormula;
+                document.getElementById('weight').innerText = prop.MolecularWeight + " g/mol";
+                
+                // Set Image using CID
+                const cid = prop.CID;
+                document.getElementById('imageBox').innerHTML = `<img src="https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${cid}/PNG" alt="Structure">`;
+                
+                results.style.display = 'block';
+            } else {
+                alert("Chemical not found. Check the spelling!");
+            }
+        } catch (error) {
+            console.error(error);
+            alert("Connection error. Make sure you are online!");
+        } finally {
+            loader.style.display = 'none';
+        }
+    }
+</script>
+
+</body>
+</html>
