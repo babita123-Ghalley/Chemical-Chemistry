@@ -6,6 +6,7 @@
     <title>MoleculeGo | 3D Interactive</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://3Dmol.org/build/3Dmol-min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         :root {
             --primary: #00796b;
@@ -80,11 +81,28 @@
             overflow: hidden;
         }
 
+        /* Style Toggle Button */
+        #styleToggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            backdrop-filter: blur(5px);
+            z-index: 10;
+            display: none;
+            width: auto;
+        }
+
         #results { display: none; margin-top: 25px; animation: fadeIn 0.5s ease; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
         .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
-        .info-card { background: #f1f8f7; padding: 12px; border-radius: 16px; border: 1px solid #e0f2f1; }
+        .info-card { background: #f1f8f7; padding: 12px; border-radius: 16px; border: 1px solid #e0f2f1; text-align: left; }
         .label { font-size: 11px; text-transform: uppercase; font-weight: 700; color: #80cbc4; }
         .value { font-size: 16px; font-weight: 700; color: var(--primary); }
 
@@ -99,22 +117,7 @@
 
         #loader { display: none; margin-top: 20px; color: var(--primary); font-weight: 500; }
         .toggle-3d { background: #263238; margin-top: 15px; }
-
-        .research-link {
-            display: inline-block;
-            margin-top: 20px;
-            color: var(--primary);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 13px;
-            border-bottom: 2px solid #b2dfdb;
-            padding-bottom: 2px;
-            transition: 0.3s;
-        }
-        .research-link:hover {
-            color: var(--primary-hover);
-            border-color: var(--primary);
-        }
+        .btn-export { background: #ff9100; margin-top: 10px; font-size: 13px; }
     </style>
 </head>
 <body>
@@ -123,37 +126,37 @@
     <h1>MoleculeGo 3D</h1>
     <p class="subtitle">Interactive Molecular Explorer</p>
     
-    <input type="text" id="chemInput" placeholder="Enter name (e.g., Gold or Caffeine)">
+    <input type="text" id="chemInput" placeholder="Enter name (e.g., Aspirin or Gold)">
     
     <div class="button-stack">
         <button onclick="search()">Visualize</button>
         <button class="secondary" onclick="randomChem()">Surprise</button>
     </div>
 
-    <div id="loader">🧪 Searching database...</div>
+    <div id="loader">🧪 Analyzing structure...</div>
 
     <div id="results">
-        <div class="info-grid">
-            <div class="info-card">
-                <div class="label">Formula / Symbol</div>
-                <div id="formula" class="value"></div>
+        <div id="captureArea" style="background:white; padding:15px; border-radius:18px;">
+            <div class="info-grid">
+                <div class="info-card">
+                    <div class="label">Formula / Symbol</div>
+                    <div id="formula" class="value"></div>
+                </div>
+                <div class="info-card">
+                    <div class="label">Weight</div>
+                    <div id="weight" class="value"></div>
+                </div>
             </div>
-            <div class="info-card">
-                <div class="label">Weight</div>
-                <div id="weight" class="value"></div>
+
+            <div id="imageBox"></div>
+            
+            <div id="container3d">
+                <button id="styleToggle" onclick="toggleStyle()">Style: Ball & Stick</button>
             </div>
         </div>
-
-        <div id="imageBox"></div>
-        <div id="container3d"></div>
         
         <button class="toggle-3d" id="btn3d" onclick="toggle3D()">Switch to 3D View</button>
-        
-        <div>
-            <a id="pubchemLink" href="#" target="_blank" class="research-link">
-                View Full Scientific Data on PubChem ↗
-            </a>
-        </div>
+        <button class="btn-export" onclick="exportReport()">Download Result (PNG)</button>
     </div>
 </div>
 
@@ -161,9 +164,10 @@
     let currentCID = null;
     let is3D = false;
     let viewer = null;
+    let currentStyle = "stick"; // "stick" or "sphere"
 
     function randomChem() {
-        const list = ["Gold", "Iron", "Oxygen", "Caffeine", "Dopamine", "Sugar"];
+        const list = ["Gold", "Caffeine", "Aspirin", "Iron", "Menthol", "Dopamine"];
         document.getElementById('chemInput').value = list[Math.floor(Math.random() * list.length)];
         search();
     }
@@ -174,17 +178,14 @@
         const results = document.getElementById('results');
         
         if(!name) return;
-
         loader.style.display = 'block';
         results.style.display = 'none';
         resetView();
 
         try {
-            // First attempt: Search as a Compound
             let res = await fetch(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(name)}/property/MolecularFormula,MolecularWeight/JSON`);
             let data = await res.json();
 
-            // Fallback: Search as a Substance (for elements) if Compound fails
             if (data.Fault) {
                 res = await fetch(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/substance/name/${encodeURIComponent(name)}/property/MolecularFormula,MolecularWeight/JSON`);
                 data = await res.json();
@@ -197,29 +198,27 @@
                 document.getElementById('formula').innerText = prop.MolecularFormula || name;
                 document.getElementById('weight').innerText = prop.MolecularWeight ? prop.MolecularWeight + " g/mol" : "N/A";
                 
-                document.getElementById('pubchemLink').href = `https://pubchem.ncbi.nlm.nih.gov/${prop.CID ? 'compound' : 'substance'}/${currentCID}`;
-                
-                // Get image (Compounds use CID, Substances use SID)
                 const imgType = prop.CID ? 'compound' : 'substance';
-                document.getElementById('imageBox').innerHTML = `<img src="https://pubchem.ncbi.nlm.nih.gov/rest/pug/${imgType}/${prop.CID ? 'cid' : 'sid'}/${currentCID}/PNG" id="molImg">`;
+                document.getElementById('imageBox').innerHTML = `<img src="https://pubchem.ncbi.nlm.nih.gov/rest/pug/${imgType}/${prop.CID ? 'cid' : 'sid'}/${currentCID}/PNG" id="molImg" crossorigin="anonymous">`;
                 
                 document.getElementById('molImg').onload = () => {
                     loader.style.display = 'none';
                     results.style.display = 'block';
-                    // Disable 3D button if it's an element (Substance) as they lack 3D bond coordinates
                     document.getElementById('btn3d').style.display = prop.CID ? 'block' : 'none';
                 };
             }
         } catch (e) {
             loader.style.display = 'none';
-            alert("Search failed. Try a different name.");
+            alert("Chemical not found.");
         }
     }
 
     function resetView() {
         is3D = false;
+        currentStyle = "stick";
         document.getElementById('container3d').style.display = 'none';
         document.getElementById('imageBox').style.display = 'block';
+        document.getElementById('styleToggle').style.display = 'none';
         document.getElementById('btn3d').innerText = "Switch to 3D View";
     }
 
@@ -227,16 +226,19 @@
         const container3d = document.getElementById('container3d');
         const imageBox = document.getElementById('imageBox');
         const btn = document.getElementById('btn3d');
+        const styleBtn = document.getElementById('styleToggle');
 
         if (!is3D) {
             imageBox.style.display = 'none';
             container3d.style.display = 'block';
+            styleBtn.style.display = 'block';
             btn.innerText = "Switch to 2D Image";
             load3DModel();
             is3D = true;
         } else {
             imageBox.style.display = 'block';
             container3d.style.display = 'none';
+            styleBtn.style.display = 'none';
             btn.innerText = "Switch to 3D View";
             is3D = false;
         }
@@ -247,20 +249,40 @@
             viewer = $3Dmol.createViewer("container3d", { backgroundColor: "black" });
         }
         viewer.clear();
-        const url = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${currentCID}/SDF?record_type=3d`;
-        
-        fetch(url)
-            .then(response => response.text())
-            .then(data => {
+        fetch(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${currentCID}/SDF?record_type=3d`)
+            .then(r => r.text()).then(data => {
                 viewer.addModel(data, "sdf");
-                viewer.setStyle({}, { stick: { radius: 0.2 }, sphere: { scale: 0.3 } });
+                applyStyle();
                 viewer.zoomTo();
                 viewer.render();
-            })
-            .catch(err => {
-                alert("3D data not available for this compound.");
-                resetView();
             });
+    }
+
+    function toggleStyle() {
+        currentStyle = (currentStyle === "stick") ? "sphere" : "stick";
+        document.getElementById('styleToggle').innerText = currentStyle === "stick" ? "Style: Ball & Stick" : "Style: Space-Filling";
+        applyStyle();
+    }
+
+    function applyStyle() {
+        if (!viewer) return;
+        viewer.setStyle({}, {}); // Reset
+        if (currentStyle === "stick") {
+            viewer.setStyle({}, { stick: { radius: 0.2 }, sphere: { scale: 0.3 } });
+        } else {
+            viewer.setStyle({}, { sphere: { scale: 0.8 } });
+        }
+        viewer.render();
+    }
+
+    function exportReport() {
+        const capture = document.getElementById('captureArea');
+        html2canvas(capture, { useCORS: true }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = `MoleculeGo_${document.getElementById('chemInput').value}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        });
     }
 </script>
 
