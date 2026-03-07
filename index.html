@@ -3,219 +3,194 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modern Chem-Visualizer</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <title>MoleculeGo | The Complete App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* Modern Reset and Palette */
         :root {
-            --primary: #00796B;       /* A professional Teal */
-            --accent: #FF5722;        /* A pop of contrast Orange */
-            --bg: #ECEFF1;            /* Very light bluish-gray */
-            --card-bg: #FFFFFF;
-            --text-dark: #263238;
-            --text-light: #78909C;
-            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08); /* Elevated look */
+            --primary: #00796b;
+            --primary-hover: #004d40;
+            --bg-gradient: linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 100%);
+            --card-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            --text-main: #2c3e50;
         }
 
         body {
             font-family: 'Poppins', sans-serif;
-            background-color: var(--bg);
+            background: var(--bg-gradient);
+            margin: 0;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            margin: 0;
-            color: var(--text-dark);
+            color: var(--text-main);
+            padding: 20px;
         }
 
-        /* The main container card */
         .container {
-            background: var(--card-bg);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
             padding: 40px;
-            border-radius: 20px;
-            box-shadow: var(--shadow);
+            border-radius: 24px;
+            box-shadow: var(--card-shadow);
             width: 100%;
-            max-width: 480px;
+            max-width: 500px;
             text-align: center;
-            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.3);
         }
 
-        h1 {
-            color: var(--primary);
-            font-weight: 700;
-            margin-top: 0;
-            margin-bottom: 30px;
-            font-size: 28px;
-        }
+        h1 { font-weight: 700; color: var(--primary); margin-bottom: 8px; font-size: 32px; }
+        .subtitle { color: #607d8b; font-size: 14px; margin-bottom: 25px; }
 
-        /* Search input style */
         input {
-            width: calc(100% - 30px);
-            padding: 15px;
-            border: 2px solid #EEE;
-            border-radius: 12px;
+            width: 100%;
+            padding: 16px;
+            box-sizing: border-box;
+            border: 2px solid #e0e0e0;
+            border-radius: 14px;
             font-size: 16px;
-            margin-bottom: 20px;
-            background-color: #FAFAFA;
-            color: var(--text-dark);
-            transition: border-color 0.3s ease;
+            margin-bottom: 15px;
+            background: #f9f9f9;
         }
 
-        input:focus {
-            border-color: var(--primary);
-            outline: none;
-            background-color: #FFF;
-        }
-
-        /* Modern Primary Button */
+        .button-stack { display: flex; gap: 10px; }
         button {
-            background-color: var(--primary);
+            background: var(--primary);
             color: white;
             border: none;
-            padding: 14px 40px;
-            border-radius: 12px;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: 600;
+            padding: 14px;
+            border-radius: 14px;
             width: 100%;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            transition: background-color 0.2s ease, transform 0.1s ease;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
         }
+        button.secondary { background: #fff; color: var(--primary); border: 2px solid var(--primary); }
+        button:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0, 121, 107, 0.3); }
 
-        button:hover {
-            background-color: #00695C;
+        /* History Section */
+        #historyContainer {
+            margin-top: 25px;
+            text-align: left;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
         }
-
-        button:active {
-            transform: scale(0.98); /* Click effect */
-        }
-
-        /* Results Display Layout */
-        #results {
-            margin-top: 35px;
-            display: none;
-            border-top: 2px solid #F0F0F0;
-            padding-top: 25px;
-        }
-
-        .data-panel {
+        .history-header {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 25px;
-            gap: 15px;
+            align-items: center;
+            margin-bottom: 10px;
         }
-
-        .data-item {
-            background-color: #FAFAFA;
-            padding: 15px;
-            border-radius: 12px;
-            width: 100%;
-            border: 1px solid #EEE;
+        .history-label { font-size: 11px; font-weight: 700; color: #80cbc4; text-transform: uppercase; }
+        .clear-btn {
+            font-size: 10px;
+            color: #b0bec5;
+            cursor: pointer;
+            text-decoration: underline;
+            background: none;
+            border: none;
+            width: auto;
+            padding: 0;
+            box-shadow: none;
         }
-
-        .data-label {
-            font-weight: 600;
-            color: var(--text-light);
+        .clear-btn:hover { color: #f44336; transform: none; }
+        
+        .history-list { display: flex; flex-wrap: wrap; gap: 8px; }
+        .history-item {
+            background: #e0f2f1;
+            color: var(--primary);
+            padding: 6px 14px;
+            border-radius: 20px;
             font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
         }
+        .history-item:hover { background: var(--primary); color: white; }
 
-        .formula-text {
-            font-size: 24px;
-            color: var(--text-dark);
-            font-weight: 700;
-            margin: 0;
+        /* Results Display */
+        #results {
+            display: none;
+            margin-top: 30px;
+            animation: slideUp 0.5s ease forwards;
         }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
 
-        .weight-text {
-            font-size: 16px;
-            color: var(--text-dark);
-            font-weight: 600;
-            margin: 0;
-        }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .info-card { background: #f1f8f7; padding: 15px; border-radius: 16px; border: 1px solid #e0f2f1; }
+        .label { font-size: 11px; text-transform: uppercase; font-weight: 700; color: #80cbc4; margin-bottom: 5px; }
+        .value { font-size: 16px; font-weight: 700; color: var(--primary); }
 
-        /* Chemical Image Styling */
-        #imageBox {
-            margin-top: 20px;
-        }
-
-        img {
+        #imageBox img {
             max-width: 100%;
             height: auto;
-            border: 2px solid #EEE;
-            border-radius: 16px;
-            padding: 10px;
             background: white;
-            transition: box-shadow 0.3s ease;
+            border-radius: 18px;
+            padding: 15px;
+            border: 1px solid #eee;
         }
 
-        img:hover {
-            box-shadow: 0 5px 15px rgba(0,0,0,0.05); /* Soft hover shadow */
-        }
-
-        /* Loader & Errors */
-        #loader {
-            display: none;
-            color: var(--primary);
-            margin-top: 15px;
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        #error-msg {
-            display: none;
-            color: #d32f2f;
-            margin-top: 15px;
-            background-color: #ffebee;
-            padding: 10px;
-            border-radius: 8px;
-            font-size: 14px;
-        }
-
+        #loader { display: none; margin-top: 20px; color: var(--primary); font-weight: 500; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>Chemical Visualizer</h1>
-    <input type="text" id="chemInput" placeholder="Try Caffeine, Ethanol, or Zinc Oxide" onkeydown="if(event.key==='Enter') search()">
-    <button onclick="search()">Search Molecule</button>
-    <div id="loader">Consulting the lab database...</div>
-    <div id="error-msg"></div>
+    <h1>MoleculeGo</h1>
+    <div class="subtitle">Search and discover chemical structures</div>
+    
+    <input type="text" id="chemInput" placeholder="Ex: Vitamin C, Caffeine, Ethanol..." onkeydown="if(event.key==='Enter') search()">
+    
+    <div class="button-stack">
+        <button onclick="search()">Visualize</button>
+        <button class="secondary" onclick="randomChem()">Surprise Me</button>
+    </div>
+
+    <div id="historyContainer" style="display:none;">
+        <div class="history-header">
+            <div class="history-label">Recent Searches</div>
+            <button class="clear-btn" onclick="clearHistory()">Clear All</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+    </div>
+
+    <div id="loader">🧪 Consulting the lab database...</div>
 
     <div id="results">
-        <div class="data-panel">
-            <div class="data-item">
-                <div class="data-label">Molecular Formula</div>
-                <div id="formula" class="formula-text"></div>
+        <div class="info-grid">
+            <div class="info-card">
+                <div class="label">Formula</div>
+                <div id="formula" class="value"></div>
             </div>
-            <div class="data-item">
-                <div class="data-label">Molecular Weight</div>
-                <div id="weight" class="weight-text"></div>
+            <div class="info-card">
+                <div class="label">Weight</div>
+                <div id="weight" class="value"></div>
             </div>
         </div>
-
-        <div class="data-label">Structural Formula</div>
         <div id="imageBox"></div>
     </div>
 </div>
 
 <script>
-    async function search() {
-        const name = document.getElementById('chemInput').value;
+    let searchHistory = JSON.parse(localStorage.getItem('chemHistory')) || [];
+
+    window.onload = updateHistoryUI;
+
+    function randomChem() {
+        const list = ["Menthol", "Caffeine", "Dopamine", "Glucose", "Nicotine", "Ethanol", "Capsaicin"];
+        document.getElementById('chemInput').value = list[Math.floor(Math.random() * list.length)];
+        search();
+    }
+
+    async function search(manualName = null) {
+        const name = manualName || document.getElementById('chemInput').value.trim();
+        if (!name) return;
+
         const loader = document.getElementById('loader');
         const results = document.getElementById('results');
-        const errorMsg = document.getElementById('error-msg');
-
-        if (!name) return;
 
         loader.style.display = 'block';
         results.style.display = 'none';
-        errorMsg.style.display = 'none';
-        errorMsg.innerText = "";
 
         try {
             const res = await fetch(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(name)}/property/MolecularFormula,MolecularWeight/JSON`);
@@ -223,36 +198,60 @@
 
             if (data.PropertyTable && data.PropertyTable.Properties) {
                 const prop = data.PropertyTable.Properties[0];
-                
-                // 1. Set text data
                 document.getElementById('formula').innerText = prop.MolecularFormula;
-                document.getElementById('weight').innerText = prop.MolecularWeight + " g/mol";
+                document.getElementById('weight').innerText = Math.round(prop.MolecularWeight * 100) / 100 + " g/mol";
                 
-                // 2. Clear old image, set new image
-                const cid = prop.CID;
                 const imageBox = document.getElementById('imageBox');
-                imageBox.innerHTML = ''; // Clear existing
+                imageBox.innerHTML = `<img src="https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${prop.CID}/PNG" id="moleculeImg">`;
                 
-                const img = new Image();
-                img.onload = () => {
-                    imageBox.appendChild(img);
-                    results.style.display = 'block'; // Only show results once image loads
+                document.getElementById('moleculeImg').onload = () => {
                     loader.style.display = 'none';
+                    results.style.display = 'block';
+                    saveToHistory(name);
                 };
-                img.src = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${cid}/PNG`;
-                img.alt = "Structural Formula";
-                
-            } else {
-                loader.style.display = 'none';
-                errorMsg.innerText = "Hmm, the lab database doesn't recognize that name. Double-check your spelling!";
-                errorMsg.style.display = 'block';
             }
         } catch (error) {
-            console.error(error);
             loader.style.display = 'none';
-            errorMsg.innerText = "Connection error. Make sure you are online and try again.";
-            errorMsg.style.display = 'block';
+            alert("Chemical not found.");
         }
+    }
+
+    function saveToHistory(name) {
+        const capName = name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+        searchHistory = searchHistory.filter(item => item !== capName);
+        searchHistory.unshift(capName);
+        if (searchHistory.length > 5) searchHistory.pop();
+        localStorage.setItem('chemHistory', JSON.stringify(searchHistory));
+        updateHistoryUI();
+    }
+
+    function clearHistory() {
+        searchHistory = [];
+        localStorage.removeItem('chemHistory');
+        updateHistoryUI();
+    }
+
+    function updateHistoryUI() {
+        const container = document.getElementById('historyContainer');
+        const list = document.getElementById('historyList');
+        
+        if (searchHistory.length === 0) {
+            container.style.display = 'none';
+            return;
+        }
+
+        container.style.display = 'block';
+        list.innerHTML = '';
+        searchHistory.forEach(name => {
+            const chip = document.createElement('div');
+            chip.className = 'history-item';
+            chip.innerText = name;
+            chip.onclick = () => {
+                document.getElementById('chemInput').value = name;
+                search(name);
+            };
+            list.appendChild(chip);
+        });
     }
 </script>
 
