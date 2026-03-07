@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MoleculeGo | The Complete App</title>
+    <title>MoleculeGo | 3D Interactive</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://3Dmol.org/build/3Dmol-min.js"></script>
     <style>
         :root {
             --primary: #00796b;
@@ -33,12 +34,12 @@
             border-radius: 24px;
             box-shadow: var(--card-shadow);
             width: 100%;
-            max-width: 500px;
+            max-width: 550px;
             text-align: center;
             border: 1px solid rgba(255, 255, 255, 0.3);
         }
 
-        h1 { font-weight: 700; color: var(--primary); margin-bottom: 8px; font-size: 32px; }
+        h1 { font-weight: 700; color: var(--primary); margin: 0; font-size: 32px; }
         .subtitle { color: #607d8b; font-size: 14px; margin-bottom: 25px; }
 
         input {
@@ -52,7 +53,7 @@
             background: #f9f9f9;
         }
 
-        .button-stack { display: flex; gap: 10px; }
+        .button-stack { display: flex; gap: 10px; margin-bottom: 20px; }
         button {
             background: var(--primary);
             color: white;
@@ -68,57 +69,23 @@
         button.secondary { background: #fff; color: var(--primary); border: 2px solid var(--primary); }
         button:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0, 121, 107, 0.3); }
 
-        /* History Section */
-        #historyContainer {
-            margin-top: 25px;
-            text-align: left;
-            border-top: 1px solid #eee;
-            padding-top: 15px;
-        }
-        .history-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-        .history-label { font-size: 11px; font-weight: 700; color: #80cbc4; text-transform: uppercase; }
-        .clear-btn {
-            font-size: 10px;
-            color: #b0bec5;
-            cursor: pointer;
-            text-decoration: underline;
-            background: none;
-            border: none;
-            width: auto;
-            padding: 0;
-            box-shadow: none;
-        }
-        .clear-btn:hover { color: #f44336; transform: none; }
-        
-        .history-list { display: flex; flex-wrap: wrap; gap: 8px; }
-        .history-item {
-            background: #e0f2f1;
-            color: var(--primary);
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 12px;
-            cursor: pointer;
-            font-weight: 500;
-            transition: 0.2s;
-        }
-        .history-item:hover { background: var(--primary); color: white; }
-
-        /* Results Display */
-        #results {
+        #container3d {
+            width: 100%;
+            height: 300px;
+            position: relative;
+            background: #000;
+            border-radius: 18px;
+            margin-top: 15px;
             display: none;
-            margin-top: 30px;
-            animation: slideUp 0.5s ease forwards;
+            overflow: hidden;
         }
-        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        #results { display: none; margin-top: 25px; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
         .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
-        .info-card { background: #f1f8f7; padding: 15px; border-radius: 16px; border: 1px solid #e0f2f1; }
-        .label { font-size: 11px; text-transform: uppercase; font-weight: 700; color: #80cbc4; margin-bottom: 5px; }
+        .info-card { background: #f1f8f7; padding: 12px; border-radius: 16px; border: 1px solid #e0f2f1; }
+        .label { font-size: 11px; text-transform: uppercase; font-weight: 700; color: #80cbc4; }
         .value { font-size: 16px; font-weight: 700; color: var(--primary); }
 
         #imageBox img {
@@ -131,35 +98,44 @@
         }
 
         #loader { display: none; margin-top: 20px; color: var(--primary); font-weight: 500; }
+        .toggle-3d { background: #263238; margin-top: 15px; }
+
+        .research-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 13px;
+            border-bottom: 2px solid #b2dfdb;
+            padding-bottom: 2px;
+            transition: 0.3s;
+        }
+        .research-link:hover {
+            color: var(--primary-hover);
+            border-color: var(--primary);
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>MoleculeGo</h1>
-    <div class="subtitle">Search and discover chemical structures</div>
+    <h1>MoleculeGo 3D</h1>
+    <p class="subtitle">Interactive Molecular Explorer</p>
     
-    <input type="text" id="chemInput" placeholder="Ex: Vitamin C, Caffeine, Ethanol..." onkeydown="if(event.key==='Enter') search()">
+    <input type="text" id="chemInput" placeholder="Enter name (e.g., Gold or Caffeine)">
     
     <div class="button-stack">
         <button onclick="search()">Visualize</button>
-        <button class="secondary" onclick="randomChem()">Surprise Me</button>
+        <button class="secondary" onclick="randomChem()">Surprise</button>
     </div>
 
-    <div id="historyContainer" style="display:none;">
-        <div class="history-header">
-            <div class="history-label">Recent Searches</div>
-            <button class="clear-btn" onclick="clearHistory()">Clear All</button>
-        </div>
-        <div id="historyList" class="history-list"></div>
-    </div>
-
-    <div id="loader">🧪 Consulting the lab database...</div>
+    <div id="loader">🧪 Searching database...</div>
 
     <div id="results">
         <div class="info-grid">
             <div class="info-card">
-                <div class="label">Formula</div>
+                <div class="label">Formula / Symbol</div>
                 <div id="formula" class="value"></div>
             </div>
             <div class="info-card">
@@ -167,91 +143,124 @@
                 <div id="weight" class="value"></div>
             </div>
         </div>
+
         <div id="imageBox"></div>
+        <div id="container3d"></div>
+        
+        <button class="toggle-3d" id="btn3d" onclick="toggle3D()">Switch to 3D View</button>
+        
+        <div>
+            <a id="pubchemLink" href="#" target="_blank" class="research-link">
+                View Full Scientific Data on PubChem ↗
+            </a>
+        </div>
     </div>
 </div>
 
 <script>
-    let searchHistory = JSON.parse(localStorage.getItem('chemHistory')) || [];
-
-    window.onload = updateHistoryUI;
+    let currentCID = null;
+    let is3D = false;
+    let viewer = null;
 
     function randomChem() {
-        const list = ["Menthol", "Caffeine", "Dopamine", "Glucose", "Nicotine", "Ethanol", "Capsaicin"];
+        const list = ["Gold", "Iron", "Oxygen", "Caffeine", "Dopamine", "Sugar"];
         document.getElementById('chemInput').value = list[Math.floor(Math.random() * list.length)];
         search();
     }
 
-    async function search(manualName = null) {
-        const name = manualName || document.getElementById('chemInput').value.trim();
-        if (!name) return;
-
+    async function search() {
+        const name = document.getElementById('chemInput').value;
         const loader = document.getElementById('loader');
         const results = document.getElementById('results');
+        
+        if(!name) return;
 
         loader.style.display = 'block';
         results.style.display = 'none';
+        resetView();
 
         try {
-            const res = await fetch(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(name)}/property/MolecularFormula,MolecularWeight/JSON`);
-            const data = await res.json();
+            // First attempt: Search as a Compound
+            let res = await fetch(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(name)}/property/MolecularFormula,MolecularWeight/JSON`);
+            let data = await res.json();
 
-            if (data.PropertyTable && data.PropertyTable.Properties) {
-                const prop = data.PropertyTable.Properties[0];
-                document.getElementById('formula').innerText = prop.MolecularFormula;
-                document.getElementById('weight').innerText = Math.round(prop.MolecularWeight * 100) / 100 + " g/mol";
+            // Fallback: Search as a Substance (for elements) if Compound fails
+            if (data.Fault) {
+                res = await fetch(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/substance/name/${encodeURIComponent(name)}/property/MolecularFormula,MolecularWeight/JSON`);
+                data = await res.json();
+            }
+
+            if (data.PropertyTable || data.InformationList) {
+                const prop = data.PropertyTable ? data.PropertyTable.Properties[0] : data.InformationList.Information[0];
+                currentCID = prop.CID || prop.SID;
                 
-                const imageBox = document.getElementById('imageBox');
-                imageBox.innerHTML = `<img src="https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${prop.CID}/PNG" id="moleculeImg">`;
+                document.getElementById('formula').innerText = prop.MolecularFormula || name;
+                document.getElementById('weight').innerText = prop.MolecularWeight ? prop.MolecularWeight + " g/mol" : "N/A";
                 
-                document.getElementById('moleculeImg').onload = () => {
+                document.getElementById('pubchemLink').href = `https://pubchem.ncbi.nlm.nih.gov/${prop.CID ? 'compound' : 'substance'}/${currentCID}`;
+                
+                // Get image (Compounds use CID, Substances use SID)
+                const imgType = prop.CID ? 'compound' : 'substance';
+                document.getElementById('imageBox').innerHTML = `<img src="https://pubchem.ncbi.nlm.nih.gov/rest/pug/${imgType}/${prop.CID ? 'cid' : 'sid'}/${currentCID}/PNG" id="molImg">`;
+                
+                document.getElementById('molImg').onload = () => {
                     loader.style.display = 'none';
                     results.style.display = 'block';
-                    saveToHistory(name);
+                    // Disable 3D button if it's an element (Substance) as they lack 3D bond coordinates
+                    document.getElementById('btn3d').style.display = prop.CID ? 'block' : 'none';
                 };
             }
-        } catch (error) {
+        } catch (e) {
             loader.style.display = 'none';
-            alert("Chemical not found.");
+            alert("Search failed. Try a different name.");
         }
     }
 
-    function saveToHistory(name) {
-        const capName = name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
-        searchHistory = searchHistory.filter(item => item !== capName);
-        searchHistory.unshift(capName);
-        if (searchHistory.length > 5) searchHistory.pop();
-        localStorage.setItem('chemHistory', JSON.stringify(searchHistory));
-        updateHistoryUI();
+    function resetView() {
+        is3D = false;
+        document.getElementById('container3d').style.display = 'none';
+        document.getElementById('imageBox').style.display = 'block';
+        document.getElementById('btn3d').innerText = "Switch to 3D View";
     }
 
-    function clearHistory() {
-        searchHistory = [];
-        localStorage.removeItem('chemHistory');
-        updateHistoryUI();
+    function toggle3D() {
+        const container3d = document.getElementById('container3d');
+        const imageBox = document.getElementById('imageBox');
+        const btn = document.getElementById('btn3d');
+
+        if (!is3D) {
+            imageBox.style.display = 'none';
+            container3d.style.display = 'block';
+            btn.innerText = "Switch to 2D Image";
+            load3DModel();
+            is3D = true;
+        } else {
+            imageBox.style.display = 'block';
+            container3d.style.display = 'none';
+            btn.innerText = "Switch to 3D View";
+            is3D = false;
+        }
     }
 
-    function updateHistoryUI() {
-        const container = document.getElementById('historyContainer');
-        const list = document.getElementById('historyList');
+    function load3DModel() {
+        if (!viewer) {
+            viewer = $3Dmol.createViewer("container3d", { backgroundColor: "black" });
+        }
+        viewer.clear();
+        const url = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${currentCID}/SDF?record_type=3d`;
         
-        if (searchHistory.length === 0) {
-            container.style.display = 'none';
-            return;
-        }
-
-        container.style.display = 'block';
-        list.innerHTML = '';
-        searchHistory.forEach(name => {
-            const chip = document.createElement('div');
-            chip.className = 'history-item';
-            chip.innerText = name;
-            chip.onclick = () => {
-                document.getElementById('chemInput').value = name;
-                search(name);
-            };
-            list.appendChild(chip);
-        });
+        fetch(url)
+            .then(response => response.text())
+            .then(data => {
+                viewer.addModel(data, "sdf");
+                viewer.setStyle({}, { stick: { radius: 0.2 }, sphere: { scale: 0.3 } });
+                viewer.zoomTo();
+                viewer.render();
+            })
+            .catch(err => {
+                alert("3D data not available for this compound.");
+                resetView();
+            });
     }
 </script>
 
